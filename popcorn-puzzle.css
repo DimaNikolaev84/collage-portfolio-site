@@ -19,7 +19,7 @@
 .puzzle-instructions { margin: 13px 0 16px; max-width: 46ch; }
 .puzzle-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
 .puzzle-board {
-  width: min(100%, 500px); aspect-ratio: 1; position: relative; overflow: hidden;
+  width: 100%; aspect-ratio: 1; position: relative; overflow: hidden;
   border: 1px solid var(--rule); padding: 0; text-align: left; background: #fff;
   display: block; cursor: default;
   background-image: linear-gradient(90deg, transparent calc(100% - 1px), #eeebe3 0),
@@ -61,7 +61,7 @@
 }
 @media (max-width: 480px) {
   .puzzle-dialog { width: 96vw; }
-  .puzzle-board { width: min(100%, 420px, 47dvh); }
+  .puzzle-canvas { width: min(100%, 420px, 48dvh); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .puzzle-layer.just-placed .puzzle-piece { animation: puzzle-seat 120ms ease-out both; }
@@ -73,3 +73,73 @@
 .puzzle-keyboard { font-size: .82rem; margin-top: 9px; color: #59574e; }
 .puzzle-actions button { min-height: 44px; font-size: .88rem; }
 .puzzle-layer.is-grabbed img { cursor: grabbing; }
+
+/* Workshop papers: shared by the canvas and the miniature samples. */
+.puzzle-backgrounds { min-width: 0; margin: 0 0 12px; padding: 0; border: 0; }
+.puzzle-backgrounds legend { float: none; width: auto; margin: 0 0 6px; padding: 0; font-size: .82rem; font-weight: 700; }
+.puzzle-background-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.puzzle-background-options label { position: relative; margin: 0; cursor: pointer; }
+.puzzle-background-options input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.puzzle-bg-chip {
+  box-sizing: border-box; display: flex; align-items: flex-end; justify-content: flex-start;
+  min-height: 44px; padding: 5px 8px; border: 1px solid #a9a69c; border-radius: 2px;
+  color: #24231f; font-size: .78rem; font-weight: 650; line-height: 1.15;
+}
+.puzzle-background-options input:checked + .puzzle-bg-chip { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.puzzle-background-options input:focus-visible + .puzzle-bg-chip { outline: 2px solid #282525; outline-offset: 3px; }
+.puzzle-bg-chip[data-background="white"] { background: #fff; }
+:is(.puzzle-board,.puzzle-bg-chip)[data-background="kraft"] {
+  background-color: #e6d3ac;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.74' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+:is(.puzzle-board,.puzzle-bg-chip)[data-background="blueprint"] {
+  background-color: #deebee;
+  background-image: linear-gradient(90deg, #6f9fa951 1px, transparent 1px), linear-gradient(#6f9fa951 1px, transparent 1px), linear-gradient(90deg, #7aafb029 1px, transparent 1px), linear-gradient(#7aafb029 1px, transparent 1px);
+  background-size: 20% 20%, 20% 20%, 4% 4%, 4% 4%;
+}
+:is(.puzzle-board,.puzzle-bg-chip)[data-background="halftone"] {
+  background-color: #eeece7;
+  background-image: radial-gradient(circle, #62615e55 .65px, transparent 1px), radial-gradient(circle, #62615e33 .65px, transparent 1px);
+  background-size: 8px 8px; background-position: 0 0, 4px 4px;
+}
+
+.puzzle-option-title { margin: 14px 0 6px; font-size: .82rem; font-weight: 700; }
+.puzzle-geometry-tray .puzzle-thumb { padding: 1px; }
+
+.puzzle-download { padding: 6px 12px; border: 1px solid currentColor; font-weight: 700; }
+.puzzle-download:not(:disabled) { background: #e3ebe3; color: #23332d; }
+.puzzle-download:disabled { background: transparent; color: #59574e; border-color: #b7b1a7; }
+
+.puzzle-canvas { width: min(100%, 500px, 62dvh); justify-self: center; display: grid; gap: 8px; }
+.puzzle-canvas > .puzzle-download { min-height: 44px; justify-self: start; }
+.puzzle-part { min-height: 34px; padding: 3px 6px; font-size: .79rem; }
+.puzzle-dialog img.puzzle-thumb { width: 21px; height: 24px; flex-basis: 21px; }
+.puzzle-bg-chip { min-height: 32px; padding: 4px 7px; font-size: .75rem; align-items: center; }
+@media (pointer: coarse) {
+  .puzzle-part, .puzzle-bg-chip { min-height: 40px; }
+}
+
+/* A compact row of controls follows the canvas in DOM and visually. */
+.puzzle-tools {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+  min-width: 0;
+}
+.puzzle-tools button {
+  min-width: 34px; min-height: 34px; padding: 3px 6px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  background: #f7f5ef; border: 1px solid #c8c2b5; border-radius: 2px; color: #33322c;
+  font-size: .73rem; font-weight: 700;
+}
+.puzzle-tools button svg {
+  display: block; width: 17px; height: 17px; flex: 0 0 17px;
+  fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round;
+}
+.puzzle-tools button:not(:disabled):hover { background: #e7e2d7; color: #24231f; border-color: #928779; }
+.puzzle-tools button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.puzzle-tools button:disabled { background: #f8f6f1; color: #8b847a; border-color: #d7d1c6; }
+.puzzle-tools .puzzle-download { margin-inline-start: auto; padding-inline: 8px; }
+.puzzle-tools .puzzle-download:not(:disabled) { background: #e3ebe3; color: #23332d; border-color: #849185; }
+@media (pointer: coarse) {
+  .puzzle-tools button { min-width: 40px; min-height: 40px; }
+}

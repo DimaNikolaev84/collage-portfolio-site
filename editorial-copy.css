@@ -35,3 +35,30 @@
 @media (max-width: 560px) {
   .collage-help { flex: 1 0 100%; padding-bottom: 7px; }
 }
+
+.hero-figure .collage-note {
+  display: grid; grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 8px 14px; align-items: start; margin-top: 12px;
+}
+.collage-caption-text { min-width: 0; display: grid; justify-items: start; gap: 3px; }
+.collage-caption-text .collage-index { padding-block: 0; }
+.collage-caption-actions {
+  display: grid; justify-self: end; gap: 6px;
+  grid-template-columns: minmax(0, 1fr); min-width: 11.6rem; max-width: 100%;
+}
+.hero-figure .collage-caption-actions button {
+  box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  gap: .32em; width: 100%; min-height: 44px; margin: 0;
+  border: 1px solid currentColor; padding: 5px 10px;
+  font-size: .875rem; line-height: 1.15; text-align: center;
+}
+.hero-figure .collage-caption-actions button[hidden] { display: none; }
+.hero-figure .collage-caption-actions .collage-replay span:not(.replay-icon) { text-decoration: none; }
+.hero-figure .collage-caption-actions .collage-replay:hover { background: #f0eee7; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-figure .collage-caption-actions .collage-replay { display: none; }
+}
+@media (max-width: 560px) {
+  .hero-figure .collage-note { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  .collage-caption-text .collage-help { padding-bottom: 0; }
+}
