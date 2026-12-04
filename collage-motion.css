@@ -1,0 +1,103 @@
+.hero-figure { margin: 0; min-width: 0; }
+.collage-frame {
+  position: relative;
+  padding: clamp(7px, 1.15vw, 17px);
+  border: 1px solid var(--rule);
+}
+.collage-frame::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  width: 23px;
+  height: 2px;
+  top: -1px;
+  left: -1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.collage-frame .hero-image { background: transparent; }
+.collage-note {
+  display: flex;
+  min-height: 48px;
+  gap: 2px 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  font-size: .875rem;
+}
+.collage-index { display: inline-flex; gap: .7em; align-items: baseline; padding-block: 6px; }
+.collage-index span {
+  color: var(--accent);
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: .85em;
+}
+.collage-replay {
+  border: 0;
+  background: none;
+  padding: 6px 1px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.collage-replay span:not(.replay-icon) { text-decoration: underline; text-underline-offset: .22em; }
+.collage-replay:hover { color: var(--accent); }
+.collage-replay[hidden] { display: none; }
+/* Actual transparent plates exported from the artwork PSD. */
+.collage-slices {
+  position: absolute;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+  background: #fff;
+}
+.collage-slice {
+  position: absolute;
+  max-width: none;
+  display: block;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: center;
+  animation-fill-mode: both;
+  animation-delay: var(--delay);
+}
+.collage-playing .collage-slice--base { animation-name: popcorn-paper; animation-duration: 270ms; animation-timing-function: cubic-bezier(.15,.82,.22,1); }
+.collage-playing .collage-slice--figure { animation-name: popcorn-catcher; animation-duration: 380ms; animation-timing-function: cubic-bezier(.2,.8,.28,1); transform-origin: center 95%; }
+.collage-playing .collage-slice--kernel { animation-name: popcorn-fall; animation-duration: 480ms; animation-timing-function: cubic-bezier(.45,.11,.73,.96); }
+.collage-playing .collage-slice--miss { animation-name: popcorn-miss; animation-duration: 610ms; animation-timing-function: cubic-bezier(.4,.13,.73,1); }
+@keyframes popcorn-paper {
+  from { opacity: 0; transform: translate(-13%, 35%) rotate(-7deg); }
+  45% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes popcorn-catcher {
+  0% { opacity: 0; transform: translate(var(--drift), 14%) rotate(var(--turn)); }
+  26% { opacity: 1; }
+  80% { opacity: 1; transform: translateY(-2px) rotate(.3deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes popcorn-fall {
+  0% { opacity: 0; transform: translate(var(--drift), var(--fall)) rotate(var(--turn)); }
+  18% { opacity: 1; }
+  72% { opacity: 1; transform: translate(0, 3%) rotate(5deg); }
+  86% { opacity: 1; transform: translate(0, -9%) rotate(-5deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes popcorn-miss {
+  0% { opacity: 0; transform: translate(-125%, var(--fall)) rotate(var(--turn)); }
+  12% { opacity: 1; }
+  72% { opacity: 1; transform: translate(22%, 2%) rotate(18deg); }
+  86% { opacity: 1; transform: translate(12%, -24%) rotate(9deg); }
+  100% { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .collage-playing .collage-slices { display: block; opacity: 1; }
+  .collage-playing .hero-image > img { opacity: 0; }
+  .collage-playing .hero-image::after { z-index: 1; }
+  .collage-playing.collage-settled .collage-slices { opacity: 0; transition: opacity 160ms ease; }
+  .collage-playing.collage-settled .hero-image > img { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .collage-replay { display: none; }
+  .collage-slice { animation: none !important; }
+}

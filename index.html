@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Дмитрий Николаев, коллажный иллюстратор. Иллюстрации для статей и обложек, афиши и серии визуалов.">
+  <title>Коллажи Дмитрия Николаева</title>
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="site.css?v=2">
+  <link rel="stylesheet" href="editorial-motion.css?v=2">
+  <link rel="stylesheet" href="editorial-copy.css?v=2">
+  <link rel="stylesheet" href="popcorn-puzzle.css?v=3">
+  <script src="popcorn-puzzle.js?v=2" defer></script>
+  <script src="editorial-motion.js?v=2" defer></script>
+  <link rel="stylesheet" href="collage-motion.css?v=3">
+  <script src="gallery.js" defer></script>
+  <script src="collage-motion.js?v=3" defer></script>
+</head>
+<body>
+  <div class="container-fluid page">
+    <header class="top d-flex flex-wrap justify-content-between align-items-center">
+      <a class="name" href="#top">Дмитрий Николаев</a>
+      <nav class="d-flex" aria-label="Разделы сайта">
+        <a href="#works">Работы</a>
+        <a href="#about">Обо мне</a>
+      </nav>
+    </header>
+    <main id="top">
+      <section class="hero d-grid" aria-labelledby="title">
+        <div class="hero-text d-flex flex-column align-items-start align-self-center">
+          <h1 id="title"><span>Почти как</span> <span>в жизни</span></h1>
+          <p class="hero-caption">Коллажный иллюстратор. Собираю сюжеты из старых архивов, собственных фотографий и большого количества белого.</p>
+          <div class="hero-actions">
+            <a class="browse d-inline-flex align-items-center" href="#works">Смотреть работы</a>
+            <a class="contact-jump" href="#contacts">Обсудить проект</a>
+          </div>
+        </div>
+        <figure class="hero-figure" data-collage>
+          <div class="collage-frame">
+            <button class="work hero-image" type="button" aria-label="Открыть коллаж с попкорном">
+              <img src="images/popcorn.jpg" width="1080" height="1080" fetchpriority="high" alt="Трое людей с коробками на головах ловят попкорн длинными вёслами">
+              <span class="collage-slices" aria-hidden="true"></span>
+            </button>
+          </div>
+          <figcaption class="collage-note">
+            <span class="collage-index"><span aria-hidden="true">01</span> Попкорн</span>
+            <span class="collage-help">Посмотрите, как собирается коллаж.</span>
+            <button type="button" class="puzzle-open" aria-haspopup="dialog" aria-controls="popcorn-puzzle" hidden>Собрать самому</button>
+            <button class="collage-replay" type="button" hidden><span class="replay-icon" aria-hidden="true">↻</span> <span>Повторить анимацию</span></button>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="section" id="works" aria-labelledby="works-title">
+        <h2 class="section-heading" id="works-title">Избранное</h2>
+        <div class="gallery d-grid align-items-start">
+          <button class="work" type="button" aria-label="Открыть коллаж: футболисты во дворе">
+            <img src="images/previews/football.jpg" data-full-src="images/lost2.jpg" width="1080" height="1080" loading="lazy" alt="Красные силуэты футболистов на площадке перед панельным домом">
+          </button>
+          <button class="work" type="button" aria-label="Открыть коллаж с телевизором">
+            <img src="images/previews/television.jpg" data-full-src="images/Instagram post - 27.jpg" width="1080" height="1080" loading="lazy" alt="Руки держат телевизор с ухмылкой на экране на фоне синего круга">
+          </button>
+          <button class="work" type="button" aria-label="Открыть коллаж с лестницей">
+            <img src="images/previews/stairs.jpg" data-full-src="images/Лестница.jpg" width="763" height="1080" loading="lazy" alt="Длинная лестница на фоне синего здания, люди с зонтами и дети с поднятыми головами">
+          </button>
+          <button class="work" type="button" aria-label="Открыть коллаж: берёзы">
+            <img src="images/previews/birches.jpg" data-full-src="images/Trees.jpg" width="1080" height="1080" loading="lazy" alt="Люди среди берёз на берегу, за деревьями виден большой зелёный круг">
+          </button>
+          <button class="work" type="button" aria-label="Открыть коллаж: тигр у кинотеатра">
+            <img src="images/previews/tiger.jpg" data-full-src="images/tiger.jpg" width="1080" height="1080" loading="lazy" alt="Тигр выходит из-за здания кинотеатра среди фрагментов японской графики">
+          </button>
+          <button class="work" type="button" aria-label="Открыть коллаж с красным желе">
+            <img src="images/previews/jelly.jpg" data-full-src="images/Jelly2.jpg" width="1080" height="1080" loading="lazy" alt="Огромное красное желе на сером берегу">
+          </button>
+          <button class="work" type="button" aria-label="Открыть коллаж с зимним двором">
+            <img src="images/previews/winter.jpg" data-full-src="images/freeze.jpg" width="1080" height="1080" loading="lazy" alt="Руки складываются в сердце над заснеженным двором, по которому ведут свинью">
+          </button>
+        </div>
+        <div class="archive-entry d-flex justify-content-center">
+          <a class="archive-link" href="archive.html">Все работы</a>
+        </div>
+      </section>
+      <section class="section services" id="services" aria-labelledby="services-title">
+        <h2 id="services-title">С чем можно обратиться</h2>
+        <div class="service-main">
+          <p class="section-lead">Иллюстрации к статьям и обложкам, афиши и постеры, серии визуалов для кампаний. Работаю и с готовым текстом, и с пустого листа — от одного изображения до серии.</p>
+          <ul class="service-list">
+            <li><strong>Иллюстрация к статье</strong><span>Текст, новость, редакционный материал</span></li>
+            <li><strong>Обложка</strong><span>Книга, журнал, альбом, подкаст</span></li>
+            <li><strong>Афиша и постер</strong><span>Концерт, выставка, фестиваль</span></li>
+            <li><strong>Серия визуалов</strong><span>Кампания или соцсети, несколько макетов в одном стиле</span></li>
+            <li><strong>Портрет в коллаже</strong><span>Подарок или личный проект</span></li>
+          </ul>
+          <p class="service-note">Не возьмусь за фотореализм, 3D и «сделайте как у конкурента, только лучше».</p>
+        </div>
+      </section>
+      <section class="about section d-grid align-items-start" id="about" aria-labelledby="about-title">
+        <div class="about-intro d-flex">
+          <h2 id="about-title">Обо мне</h2>
+          <img class="portrait" src="avatar/аватарка 4.png" width="400" height="398" loading="lazy" alt="Портрет Дмитрия Николаева на синем фоне">
+        </div>
+        <div class="about-copy">
+          <p>Я Дмитрий Николаев, коллажный иллюстратор. В дизайне с 2014 года, коллажем профессионально занимаюсь с 2019-го.</p>
+          <p>Материал для работ — старые архивы и мои собственные фотографии. Иногда отправная точка — текст, к которому нужна иллюстрация; иногда наоборот: складываю картинки и замечаю сюжет, который в них уже был. Много белого, несколько цветов, геометрия и лёгкий абсурд — то, по чему меня проще всего узнать.</p>
+          <p>Коллажу учился у Олега Бородина. Участвовал в выставках на Фотоплее и в коллажной интервенции на улицах Афин и Стамбула.</p>
+        </div>
+      </section>
+      <section class="section contacts" id="contacts" aria-labelledby="contacts-title">
+        <h2 id="contacts-title">Контакты</h2>
+        <div>
+          <p class="section-lead">Напишите, что нужно проиллюстрировать и к какому сроку. Скажу, смогу ли взяться.</p>
+          <nav class="socials d-flex flex-wrap row-gap-2 column-gap-4" aria-label="Где найти Дмитрия">
+            <a href="https://www.instagram.com/dmitry.collage">Instagram</a>
+            <a href="https://t.me/dmitry_collage">Коллажи в Telegram</a>
+          </nav>
+        </div>
+      </section>
+    </main>
+  </div>
+  <dialog aria-label="Просмотр коллажа">
+    <img alt="">
+    <div class="viewer-controls d-flex flex-wrap justify-content-center gap-2">
+      <button type="button" id="previous">Предыдущая</button>
+      <button type="button" id="next">Следующая</button>
+      <button type="button" id="close" autofocus>Закрыть</button>
+    </div>
+  </dialog>
+  <dialog id="popcorn-puzzle" class="puzzle-dialog" aria-labelledby="puzzle-title">
+    <div class="puzzle-heading">
+      <div>
+        <p class="puzzle-kicker">Коллаж / мастерская</p>
+        <h2 id="puzzle-title">Соберите «Попкорн»</h2>
+      </div>
+      <button type="button" class="puzzle-close">Закрыть</button>
+    </div>
+    <p class="puzzle-instructions" id="puzzle-instructions">Выберите деталь и нажмите на холст там, где хотите её поставить. Чтобы передвинуть деталь, нажмите в другом месте или перетащите её.</p>
+    <div class="puzzle-layout">
+      <button type="button" class="puzzle-board" aria-label="Холст: разместить выбранную деталь или двигать её стрелками" aria-describedby="puzzle-instructions">
+        <span class="puzzle-board-caption" aria-hidden="true">Холст</span>
+        <span class="puzzle-target" aria-hidden="true" hidden></span>
+        <span class="puzzle-layers" aria-hidden="true"></span>
+      </button>
+      <div class="puzzle-sidebar">
+        <p class="puzzle-progress" role="status" aria-live="polite">На холсте: 0 из 5</p>
+        <div class="puzzle-tray" role="group" aria-label="Детали коллажа"></div>
+        <div class="puzzle-actions">
+          <button type="button" class="puzzle-place" disabled>Положить в центр</button>
+          <button type="button" class="puzzle-front" disabled>На передний план</button>
+          <button type="button" class="puzzle-remove" disabled>Убрать деталь</button>
+          <button type="button" class="puzzle-reset" disabled>Начать заново</button>
+        </div>
+        <p class="puzzle-keyboard">Клавиатура: выберите деталь и двигайте её стрелками.</p>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

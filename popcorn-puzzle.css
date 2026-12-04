@@ -1,0 +1,75 @@
+/* The original artwork and the separate replay are not part of this workshop. */
+.puzzle-open {
+  min-height: 44px; margin: 0; padding: 6px 12px; border: 1px solid currentColor;
+  background: transparent; color: var(--accent); font-size: .875rem; font-weight: 700;
+}
+.puzzle-open[hidden], .puzzle-dialog [hidden] { display: none !important; }
+.puzzle-open:hover { background: var(--accent); color: #fff; }
+.puzzle-dialog {
+  box-sizing: border-box; width: min(94vw, 930px); max-height: 94dvh;
+  overscroll-behavior: contain; padding: clamp(14px, 3vw, 32px); overflow: auto;
+}
+.puzzle-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.puzzle-heading h2 { font-size: clamp(1.7rem, 5vw, 3.4rem); line-height: 1.03; }
+.puzzle-kicker { color: var(--accent); margin: 0 0 7px; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; }
+.puzzle-close, .puzzle-place, .puzzle-reset, .puzzle-front, .puzzle-remove {
+  min-height: 44px; padding: 6px 12px; border: 1px solid currentColor; background: transparent;
+}
+.puzzle-close:hover, .puzzle-reset:not(:disabled):hover { background: #e8e4da; }
+.puzzle-instructions { margin: 13px 0 16px; max-width: 46ch; }
+.puzzle-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+.puzzle-board {
+  width: min(100%, 500px); aspect-ratio: 1; position: relative; overflow: hidden;
+  border: 1px solid var(--rule); padding: 0; text-align: left; background: #fff;
+  display: block; cursor: default;
+  background-image: linear-gradient(90deg, transparent calc(100% - 1px), #eeebe3 0),
+    linear-gradient(transparent calc(100% - 1px), #eeebe3 0);
+  background-size: 20% 20%;
+}
+.puzzle-board { touch-action: pan-y; user-select: none; }
+.puzzle-board.has-selection { cursor: crosshair; }
+.puzzle-board.is-over { outline: 2px solid var(--accent); outline-offset: -3px; }
+.puzzle-board-caption {
+  position: absolute; top: 8px; left: 10px; font-size: .75rem; color: #59574e; letter-spacing: .08em; text-transform: uppercase;
+}
+
+.puzzle-layers, .puzzle-layer { position: absolute; inset: 0; pointer-events: none; }
+.puzzle-dialog img.puzzle-piece {
+  display: block; position: absolute; max-height: none; max-width: none; object-fit: fill; pointer-events: auto; touch-action: none; cursor: grab;
+}
+
+.puzzle-target {
+  position: absolute; z-index: 20; border: 1px dashed var(--accent); border-radius: 2px; background: #bd342812; pointer-events: none;
+}
+.puzzle-progress { min-height: 1.45em; margin: 0 0 8px; font-weight: 700; }
+.puzzle-tray { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.puzzle-part {
+  box-sizing: border-box; min-height: 48px; display: flex; align-items: center; gap: 6px;
+  padding: 5px 7px; font-size: .875rem; border: 1px solid var(--rule); background: #fbfaf6;
+  text-align: left; touch-action: none; user-select: none; cursor: grab;
+}
+.puzzle-part[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: #912b22; }
+.puzzle-part[data-placed] .puzzle-part-label::after { content: " ✓"; }
+.puzzle-dialog img.puzzle-thumb { width: 29px; height: 34px; object-fit: contain; max-height: none; flex: 0 0 29px; pointer-events: none; }
+.puzzle-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.puzzle-place:not(:disabled) { background: #181817; color: #fff; }
+.puzzle-place:disabled, .puzzle-reset:disabled, .puzzle-front:disabled, .puzzle-remove:disabled { color: #59574e; border-color: #b7b1a7; }
+.puzzle-ghost { position: fixed; width: 55px; height: 70px; pointer-events: none; z-index: 3; opacity: .8; }
+.puzzle-dialog .puzzle-ghost img { width: 100%; height: 100%; max-height: none; object-fit: contain; }
+@media (min-width: 760px) {
+  .puzzle-layout { grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr); gap: 26px; }
+}
+@media (max-width: 480px) {
+  .puzzle-dialog { width: 96vw; }
+  .puzzle-board { width: min(100%, 420px, 47dvh); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .puzzle-layer.just-placed .puzzle-piece { animation: puzzle-seat 120ms ease-out both; }
+}
+@keyframes puzzle-seat {
+  from { opacity: .88; translate: 0 -1px; }
+  to { opacity: 1; translate: 0 0; }
+}
+.puzzle-keyboard { font-size: .82rem; margin-top: 9px; color: #59574e; }
+.puzzle-actions button { min-height: 44px; font-size: .88rem; }
+.puzzle-layer.is-grabbed img { cursor: grabbing; }

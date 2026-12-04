@@ -1,0 +1,17 @@
+/* The page remains legible without JavaScript and in reduced-motion mode. */
+@media (prefers-reduced-motion: no-preference) {
+  .gallery .work::after, .archive-grid .work::after {
+    transition: background .16s ease, color .16s ease, opacity .16s ease, transform .2s ease;
+  }
+  .gallery .work:focus-visible::after, .archive-grid .work:focus-visible::after {
+    transform: rotate(90deg);
+  }
+  .archive-link, .archive-more, .socials a {
+    transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+  }
+  dialog[open]::backdrop { animation: editorial-backdrop 160ms ease both; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .gallery .work:hover::after, .archive-grid .work:hover::after { transform: rotate(90deg); }
+}
+@keyframes editorial-backdrop { from { opacity: 0; } to { opacity: 1; } }
