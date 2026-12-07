@@ -20,12 +20,14 @@
   const find = (selector) => panel.querySelector(selector);
   const close = find('.puzzle-close'), board = find('.puzzle-board');
   const layers = find('.puzzle-layers'), target = find('.puzzle-target');
+  const hoverTarget = find('.puzzle-hover-target'), frame = find('.puzzle-frame');
+  const handles = Array.from(frame.querySelectorAll('.puzzle-handle'));
   const tray = find('.puzzle-tray'), geometryTray = find('.puzzle-geometry-tray'), place = find('.puzzle-place'), reset = find('.puzzle-reset');
   const front = find('.puzzle-front'), remove = find('.puzzle-remove'), status = find('.puzzle-progress');
   const download = find('.puzzle-download');
   const items = new Map(), positions = new Map();
   let downloading = false, exportAssets;
-  let selected = null, drag = null, suppress = 0, ready = false;
+  let selected = null, hovered = null, drag = null, gesture = null, suppress = 0, ready = false;
   function img(name, className, assetDir = "popcorn-motion/") {
     const node = document.createElement('img');
     node.alt = '';
@@ -37,18 +39,66 @@
   function announce(detail='') {
     status.textContent = (detail ? detail + ' ' : '') + 'На холсте: ' + positions.size + ' из ' + groups.length + '.';
   }
+  const pivot = ({left,top,width,height}) => ({x:left+width/2,y:top+height/2});
+  const radians = (angle) => angle * Math.PI / 180;
+  const clamp = (n,min,max) => Math.min(max,Math.max(min,n));
+  function outline(mark,key) {
+    const pos = positions.get(key);
+    mark.hidden = !pos;
+    if (!pos) return;
+    const {spot} = items.get(key), center = pivot(spot);
+    mark.style.left = (center.x + pos.x) + '%';
+    mark.style.top = (center.y + pos.y) + '%';
+    mark.style.width = spot.width * pos.scale + '%';
+    mark.style.height = spot.height * pos.scale + '%';
+    mark.style.transform = 'translate(-50%, -50%) rotate(' + pos.angle + 'deg)';
+  }
+  function updateSelection() {
+    const pos = positions.get(selected);
+    outline(target,selected);
+    outline(hoverTarget, hoverTargetKey());
+    for (const handle of handles) handle.hidden = !pos;
+    if (!pos) return;
+    const {spot} = items.get(selected), center = pivot(spot);
+    const w=board.clientWidth, h=board.clientHeight, a=radians(pos.angle);
+    const cx=board.clientLeft+(center.x+pos.x)*w/100, cy=board.clientTop+(center.y+pos.y)*h/100;
+    const controls=[
+      [spot.width*pos.scale*w/200+12,-spot.height*pos.scale*h/200-12],
+      [spot.width*pos.scale*w/200+12,spot.height*pos.scale*h/200+12]
+    ];
+    const locations=controls.map(([x,y])=>[
+      clamp(cx+x*Math.cos(a)-y*Math.sin(a),20,w-18),
+      clamp(cy+x*Math.sin(a)+y*Math.cos(a),20,h-18)
+    ]);
+    if (Math.hypot(locations[0][0]-locations[1][0],locations[0][1]-locations[1][1]) < 40) {
+      const [x,y]=locations[0];
+      locations[1]=[x < w/2 ? x+43 : x-43,y];
+    }
+    for (const [i, handle] of handles.entries()) {
+      handle.style.left=locations[i][0]+'px';
+      handle.style.top=locations[i][1]+'px';
+    }
+  }
+  function hoverTargetKey() {
+    return hovered !== selected && !drag && !gesture ? hovered : null;
+  }
+  function showHover(key) {
+    if (hovered === key) return;
+    hovered = key;
+    outline(hoverTarget,hoverTargetKey());
+  }
+  function paintLayer(key) {
+    const {node,spot}=items.get(key), pos=positions.get(key), center=pivot(spot);
+    node.style.transformOrigin=center.x+'% '+center.y+'%';
+    node.style.transform='translate('+pos.x+'%, '+pos.y+'%) rotate('+pos.angle+'deg) scale('+pos.scale+')';
+  }
   function update() {
     for (const [key, item] of items) {
       item.button.toggleAttribute('data-placed', positions.has(key));
       item.button.setAttribute('aria-pressed', String(selected === key));
     }
-    const position = positions.get(selected), spot = items.get(selected)?.spot;
-    target.hidden = !position;
-    if (position) {
-      for (const dim of ['width','height']) target.style[dim] = spot[dim] + '%';
-      target.style.left = spot.left + position.x + '%';
-      target.style.top = spot.top + position.y + '%';
-    }
+    const position = positions.get(selected);
+    updateSelection();
     board.classList.toggle('has-selection', !!selected);
     place.disabled = !selected;
     front.disabled = remove.disabled = !position;
@@ -65,11 +115,12 @@
   function setOffset(key, x, y, quiet=false) {
     const {node,spot,group} = items.get(key);
     const midX = spot.left + spot.width/2, midY = spot.top + spot.height/2;
-    const pos = {x:cap(midX+x)-midX, y:cap(midY+y)-midY};
+    const prev = positions.get(key);
+    const pos = {x:cap(midX+x)-midX, y:cap(midY+y)-midY, angle:prev?.angle??0, scale:prev?.scale??1};
     const fresh = !positions.has(key);
     positions.set(key,pos);
     node.hidden = false;
-    node.style.transform = 'translate(' + pos.x + '%, ' + pos.y + '%)';
+    paintLayer(key);
     if (fresh) node.classList.add('just-placed');
     if (!quiet) {
       update();
@@ -82,7 +133,8 @@
   }
   function percent(e) {
     const q=board.getBoundingClientRect();
-    return {x:(e.clientX-q.left)/q.width*100,y:(e.clientY-q.top)/q.height*100};
+    return {x:(e.clientX-q.left-board.clientLeft)/board.clientWidth*100,
+      y:(e.clientY-q.top-board.clientTop)/board.clientHeight*100};
   }
   function inBoard(e) {
     const p=percent(e);
@@ -100,7 +152,7 @@
     update();
   }
   function pointerDown(e,key,el,fromBoard) {
-    if (!e.isPrimary || e.button !== 0 || drag || !items.has(key)) return;
+    if (!e.isPrimary || e.button !== 0 || drag || gesture || !items.has(key)) return;
     drag={key,id:e.pointerId,x:e.clientX,y:e.clientY,start:positions.get(key),fromBoard,moved:false,ghost:null};
     el.setPointerCapture(e.pointerId);
   }
@@ -134,7 +186,7 @@
     el.addEventListener('pointerup',(e)=>{
       if (!drag || drag.id!==e.pointerId) return;
       const d=drag, q=percent(e);
-      if (fromBoard && !d.moved && !selected) { choose(d.key); suppress=performance.now()+240; }
+      if (fromBoard && !d.moved) { choose(d.key); suppress=performance.now()+240; }
       finishDrag(false);
       if (!d.moved) return;
       if (!fromBoard && inBoard(e)) putAt(d.key,q.x,q.y);
@@ -177,7 +229,77 @@
     }
     update();
   }
-  bindPointer(board,(e)=>e.target.closest('.puzzle-layer')?.dataset.layer,true);
+  const hit = (e)=>e.target.closest('.puzzle-layer')?.dataset.layer ?? null;
+  bindPointer(board,hit,true);
+  board.addEventListener('pointermove',(e)=>{
+    if (e.pointerType === 'mouse') showHover(drag || gesture ? null : hit(e));
+  });
+  board.addEventListener('pointerleave',()=>showHover(null));
+  function applyTransform(key,mode,value) {
+    const p = positions.get(key);
+    if (!p) return;
+    if (mode === 'rotate') p.angle = ((value+180)%360+360)%360-180;
+    else p.scale = clamp(value,.25,3);
+    paintLayer(key);
+    updateSelection();
+  }
+  function sayTransform(key,mode) {
+    const p=positions.get(key), {group}=items.get(key);
+    if (p) announce(group.name + (mode==='rotate' ? ': угол '+Math.round(p.angle)+'°.' : ': масштаб '+Math.round(p.scale*100)+'%.'));
+  }
+  function finishGesture(cancel) {
+    if (!gesture) return;
+    const g=gesture;
+    gesture=null;
+    if (cancel && g.moved) applyTransform(g.key,g.mode,g.initial);
+    if (g.moved) suppress=performance.now()+240;
+    if (!cancel && g.moved) sayTransform(g.key,g.mode);
+  }
+  for (const handle of handles) {
+    const mode=handle.dataset.mode;
+    const step=(direction)=>{
+      const p=positions.get(selected);
+      if (!p) return;
+      applyTransform(selected,mode,mode==='rotate' ? p.angle+direction*15 : p.scale+direction*.1);
+      sayTransform(selected,mode);
+    };
+    handle.addEventListener('pointerdown',(e)=>{
+      const p=positions.get(selected);
+      if (!p || !e.isPrimary || e.button!==0 || drag || gesture) return;
+      const rect=board.getBoundingClientRect(), center=pivot(items.get(selected).spot);
+      const cx=rect.left+board.clientLeft+(center.x+p.x)*board.clientWidth/100;
+      const cy=rect.top+board.clientTop+(center.y+p.y)*board.clientHeight/100;
+      gesture={key:selected,id:e.pointerId,mode,cx,cy,dx:e.clientX-cx,dy:e.clientY-cy,
+        initial:mode==='rotate'?p.angle:p.scale,moved:false};
+      showHover(null);
+      handle.setPointerCapture(e.pointerId);
+    });
+    handle.addEventListener('pointermove',(e)=>{
+      const g=gesture;
+      if (!g || g.id!==e.pointerId) return;
+      const dx=e.clientX-g.cx,dy=e.clientY-g.cy;
+      if (!g.moved && Math.hypot(dx-g.dx,dy-g.dy)<3) return;
+      g.moved=true;
+      if (mode==='rotate') {
+        const angle=(Math.atan2(dy,dx)-Math.atan2(g.dy,g.dx))*180/Math.PI;
+        applyTransform(g.key,mode,g.initial+angle);
+      } else {
+        const ratio=Math.max(1,Math.hypot(dx,dy))/Math.max(1,Math.hypot(g.dx,g.dy));
+        applyTransform(g.key,mode,g.initial*ratio);
+      }
+    });
+    handle.addEventListener('pointerup',(e)=>{ if (gesture?.id===e.pointerId) finishGesture(false); });
+    for (const type of ['pointercancel','lostpointercapture']) {
+      handle.addEventListener(type,(e)=>{ if (gesture?.id===e.pointerId) finishGesture(true); });
+    }
+    handle.addEventListener('click',(e)=>{ if (!e.detail || performance.now()>=suppress) step(1); });
+    handle.addEventListener('keydown',(e)=>{
+      if (!['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(e.key)) return;
+      e.preventDefault();
+      step(e.key==='ArrowLeft'||e.key==='ArrowDown' ? -1 : 1);
+    });
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(updateSelection).observe(board);
   board.addEventListener('click',(e)=>{
     if (performance.now()<suppress || !selected) return;
     if (!e.detail) { if (!positions.has(selected)) putAt(selected,50,50); return; }
@@ -213,7 +335,7 @@
     item.button.focus({preventScroll:true});
   });
   reset.addEventListener('click',()=>{
-    finishDrag(true);
+    finishDrag(true); finishGesture(true); showHover(null);
     selected=null; positions.clear();
     for(const item of items.values()) {
       item.node.hidden=true; item.node.classList.remove('just-placed');
@@ -310,9 +432,12 @@
       for (const node of layers.children) {
         const offset=positions.get(node.dataset.layer);
         if (!offset) continue;
+        const center=pivot(items.get(node.dataset.layer).spot);
         for (const img of node.querySelectorAll('img')) {
           const n=(property)=>Number.parseFloat(img.style[property]);
-          commands.push({source:img.getAttribute('src'), x:(n('left')+offset.x)*width/100, y:(n('top')+offset.y)*height/100, w:n('width')*width/100, h:n('height')*height/100});
+          commands.push({source:img.getAttribute('src'), x:(n('left')-center.x)*width/100,
+            y:(n('top')-center.y)*height/100, w:n('width')*width/100, h:n('height')*height/100,
+            cx:(center.x+offset.x)*width/100,cy:(center.y+offset.y)*height/100,angle:offset.angle,scale:offset.scale});
         }
       }
       const picture=paintBackdrop(ctx,width,height,backdrop,board.clientWidth,board.clientHeight);
@@ -322,7 +447,14 @@
         return decode(local ? local[source] : source);
       }));
       await picture;
-      commands.forEach(({x,y,w,h},i)=>ctx.drawImage(images[i],x,y,w,h));
+      commands.forEach(({x,y,w,h,cx,cy,angle,scale},i)=>{
+        ctx.save();
+        ctx.translate(cx,cy);
+        ctx.rotate(radians(angle));
+        ctx.scale(scale,scale);
+        ctx.drawImage(images[i],x,y,w,h);
+        ctx.restore();
+      });
       const blob=await new Promise((resolve,reject)=>canvas.toBlob((result)=>{
         if (result) resolve(result); else reject(new Error('PNG unavailable'));
       },'image/png'));
@@ -343,7 +475,7 @@
     }
   });
 
-  opener.addEventListener('click',()=>{init();suppress=0;panel.showModal();close.focus({preventScroll:true});});
+  opener.addEventListener('click',()=>{init();suppress=0;panel.showModal();updateSelection();close.focus({preventScroll:true});});
   const isBackdrop = (event) => {
     if (event.target !== panel || !panel.open) return false;
     const {left,top,right,bottom}=panel.getBoundingClientRect();
@@ -359,7 +491,7 @@
     beganOnBackdrop=false;
   });
   close.addEventListener('click',()=>panel.close());
-  panel.addEventListener('close',()=>{finishDrag(true);opener.focus({preventScroll:true});});
+  panel.addEventListener('close',()=>{finishDrag(true);finishGesture(true);showHover(null);opener.focus({preventScroll:true});});
   opener.hidden=false;
 
 })();

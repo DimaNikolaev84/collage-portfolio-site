@@ -39,8 +39,27 @@
 }
 
 .puzzle-target {
-  position: absolute; z-index: 20; border: 1px dashed var(--accent); border-radius: 2px; background: #bd342812; pointer-events: none;
+  position: absolute; z-index: 20; box-sizing: border-box; border: 1px dashed var(--accent);
+  border-radius: 2px; pointer-events: none;
 }
+.puzzle-hover-target { opacity: .7; border-style: dotted; box-shadow: 0 0 0 1px #fff9; }
+.puzzle-frame { position: relative; min-width: 0; }
+.puzzle-handle {
+  position: absolute; z-index: 25; width: 40px; height: 40px;
+  padding: 0; border: 0; background: transparent; color: #522a20;
+  display: grid; place-items: center; transform: translate(-50%, -50%);
+  touch-action: none; user-select: none; cursor: grab;
+}
+.puzzle-handle:active { cursor: grabbing; }
+.puzzle-handle[data-mode="scale"] { cursor: nwse-resize; }
+.puzzle-handle svg {
+  box-sizing: border-box; width: 25px; height: 25px; padding: 4px;
+  border: 1px solid currentColor; border-radius: 50%; background: #fffcf3;
+  fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round;
+  box-shadow: 0 0 0 1px #fffcf3; pointer-events: none;
+}
+.puzzle-handle:is(:hover,:focus-visible) svg { background: #f1e4ce; }
+.puzzle-handle:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 50%; }
 .puzzle-progress { min-height: 1.45em; margin: 0 0 8px; font-weight: 700; }
 .puzzle-tray { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .puzzle-part {
