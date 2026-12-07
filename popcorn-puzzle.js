@@ -252,11 +252,11 @@
     const g=gesture;
     gesture=null;
     if (cancel && g.moved) applyTransform(g.key,g.mode,g.initial);
-    if (g.moved) suppress=performance.now()+240;
     if (!cancel && g.moved) sayTransform(g.key,g.mode);
   }
   for (const handle of handles) {
     const mode=handle.dataset.mode;
+    let skipClick = false;
     const step=(direction)=>{
       const p=positions.get(selected);
       if (!p) return;
@@ -269,6 +269,7 @@
       const rect=board.getBoundingClientRect(), center=pivot(items.get(selected).spot);
       const cx=rect.left+board.clientLeft+(center.x+p.x)*board.clientWidth/100;
       const cy=rect.top+board.clientTop+(center.y+p.y)*board.clientHeight/100;
+      skipClick = false;
       gesture={key:selected,id:e.pointerId,mode,cx,cy,dx:e.clientX-cx,dy:e.clientY-cy,
         initial:mode==='rotate'?p.angle:p.scale,moved:false};
       showHover(null);
@@ -288,11 +289,15 @@
         applyTransform(g.key,mode,g.initial*ratio);
       }
     });
-    handle.addEventListener('pointerup',(e)=>{ if (gesture?.id===e.pointerId) finishGesture(false); });
+    handle.addEventListener('pointerup',(e)=>{
+      if (gesture?.id!==e.pointerId) return;
+      skipClick = gesture.moved;
+      finishGesture(false);
+    });
     for (const type of ['pointercancel','lostpointercapture']) {
       handle.addEventListener(type,(e)=>{ if (gesture?.id===e.pointerId) finishGesture(true); });
     }
-    handle.addEventListener('click',(e)=>{ if (!e.detail || performance.now()>=suppress) step(1); });
+    handle.addEventListener('click',(e)=>{ if (!e.detail || !skipClick) step(1); skipClick=false; });
     handle.addEventListener('keydown',(e)=>{
       if (!['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(e.key)) return;
       e.preventDefault();
