@@ -9,8 +9,9 @@
   <link rel="stylesheet" href="site.css?v=2">
   <link rel="stylesheet" href="editorial-motion.css?v=2">
   <link rel="stylesheet" href="editorial-copy.css?v=4">
-  <link rel="stylesheet" href="popcorn-puzzle.css?v=10">
-  <script src="popcorn-puzzle.js?v=12" defer></script>
+  <link rel="stylesheet" href="popcorn-puzzle.css?v=13">
+  <script src="vendor/konva/konva.min.js" defer></script>
+  <script src="popcorn-puzzle.js?v=15" defer></script>
   <script src="editorial-motion.js?v=2" defer></script>
   <link rel="stylesheet" href="collage-motion.css?v=3">
   <script src="gallery.js" defer></script>
@@ -41,7 +42,7 @@
           <figcaption class="collage-note">
             <div class="collage-caption-text">
               <span class="collage-index"><span aria-hidden="true">01</span> Попкорн</span>
-              <span class="collage-help">Смешайте вырезки «Попкорна», «Фебруллажа» и геометрию.</span>
+              <span class="collage-help">Смешайте вырезки из разных коллажей или добавьте своё фото.</span>
             </div>
             <div class="collage-caption-actions">
               <button type="button" class="puzzle-open" aria-haspopup="dialog" aria-controls="popcorn-puzzle" hidden>Собрать самому</button>
@@ -165,51 +166,52 @@
     </div>
   </dialog>
   <dialog id="popcorn-puzzle" class="puzzle-dialog" aria-labelledby="puzzle-title">
-    <div class="puzzle-heading">
-      <div>
-        <p class="puzzle-kicker">Коллаж / мастерская</p>
-        <h2 id="puzzle-title">Соберите свой коллаж</h2>
+    <header class="studio-head">
+      <h2 id="puzzle-title">Соберите свой коллаж</h2>
+      <button class="puzzle-close">Закрыть</button>
+    </header>
+    <div class="studio-layout">
+      <div class="studio-main">
+        <div class="studio-bar">
+          <select aria-label="Формат холста" id="format">
+            <option value="1080">Квадрат 1:1</option>
+            <option value="1350">Открытка 4:5</option>
+            <option value="1920">Сторис 9:16</option>
+          </select>
+          <button data-act="undo" aria-label="Отменить" title="Отменить">↶</button>
+          <button data-act="redo" aria-label="Повторить" title="Повторить">↷</button>
+          <button data-act="clear">Очистить</button>
+        </div>
+        <div class="studio-desk">
+          <div id="canvas" tabindex="0" role="group" aria-label="Холст. Стрелки перемещают деталь, плюс и минус меняют размер, клавиши со скобками поворачивают."></div>
+          <span class="studio-hint">Выберите вырезку<br>или добавьте своё фото</span>
+        </div>
+        <div class="studio-tools">
+          <button data-act="flip">Отразить</button>
+          <button data-act="up">Выше</button>
+          <button data-act="down">Ниже</button>
+          <button data-act="delete">Удалить</button>
+        </div>
       </div>
-      <button type="button" class="puzzle-close">Закрыть</button>
+      <aside class="studio-side">
+        <div class="studio-library">
+          <div class="studio-filters" role="tablist" aria-label="Категории вырезок">Загрузка…</div>
+          <div class="studio-tray" id="cutouts" role="tabpanel"></div>
+          <button class="upload">＋ Своё фото</button>
+          <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden>
+        </div>
+        <details open>
+          <summary>Бумага</summary>
+          <div class="studio-papers"></div>
+        </details>
+        <p class="studio-help">Перетащите деталь. Потяните за угол рамки, чтобы изменить размер, или за круг над ней, чтобы повернуть. На телефоне используйте два пальца.</p>
+      </aside>
     </div>
-    <p class="puzzle-instructions" id="puzzle-instructions">Выберите деталь и положите её на холст. Перетаскивайте, чтобы двигать. Нажмите на деталь на холсте, чтобы повернуть её или изменить размер.</p>
-    <div class="puzzle-layout">
-      <div class="puzzle-canvas">
-      <div class="puzzle-frame">
-      <button type="button" class="puzzle-board" data-background="white" aria-label="Квадратный холст: разместить выбранную деталь или двигать её стрелками" aria-describedby="puzzle-instructions">
-        <span class="puzzle-board-caption" aria-hidden="true">Холст</span>
-        <span class="puzzle-target" aria-hidden="true" hidden></span>
-        <span class="puzzle-hover-target puzzle-target" aria-hidden="true" hidden></span>
-        <span class="puzzle-layers" aria-hidden="true"></span>
-      </button>
-      <button class="puzzle-handle" type="button" data-mode="rotate" aria-label="Повернуть деталь" title="Повернуть деталь" hidden><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 8a6 6 0 1 1 0 5M4 4v4h4"/></svg></button>
-      <button class="puzzle-handle" type="button" data-mode="scale" aria-label="Изменить размер детали" title="Изменить размер детали" hidden><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M4 11v5h5m2-12h5v5"/></svg></button>
-      </div>
-          <div class="puzzle-tools" role="group" aria-label="Инструменты коллажа">
-            <button type="button" class="puzzle-place" aria-label="Положить в центр" title="Положить в центр" disabled><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="1.1"/></svg></button>
-            <button type="button" class="puzzle-front" aria-label="На передний план" title="На передний план" disabled><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m3 14 9 5 9-5M3 9l9 5 9-5-9-5-9 5m0 9 9 5 9-5"/></svg></button>
-            <button type="button" class="puzzle-remove" aria-label="Убрать деталь" title="Убрать деталь" disabled><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M5 7h14m-12 0 1 13h8l1-13M9 7V4h6v3m-5 4v5m4-5v5"/></svg></button>
-            <button type="button" class="puzzle-reset" aria-label="Начать заново" title="Начать заново" disabled><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 0 4m0-4V4m0 6h6"/></svg></button>
-            <button type="button" class="puzzle-download" aria-label="Скачать PNG" title="Скачать PNG" disabled><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span aria-hidden="true">PNG</span></button>
-          </div>
-      </div>
-      <div class="puzzle-sidebar">
-        <fieldset class="puzzle-backgrounds">
-          <legend>Фон холста</legend>
-          <div class="puzzle-background-options">
-            <label><input type="radio" name="puzzle-background" value="white" checked><span class="puzzle-bg-chip" data-background="white">Белый</span></label>
-            <label><input type="radio" name="puzzle-background" value="kraft"><span class="puzzle-bg-chip" data-background="kraft">Крафт</span></label>
-            <label><input type="radio" name="puzzle-background" value="blueprint"><span class="puzzle-bg-chip" data-background="blueprint">Голубая сетка</span></label>
-            <label><input type="radio" name="puzzle-background" value="halftone"><span class="puzzle-bg-chip" data-background="halftone">Серый растр</span></label>
-          </div>
-        </fieldset>
-        <p class="puzzle-progress" role="status" aria-live="polite">На холсте: 0 из 13</p>
-        <div class="puzzle-tray" role="group" aria-label="Детали коллажа"></div>
-        <h3 id="puzzle-geometry-title" class="puzzle-option-title">Геометрия</h3>
-        <div class="puzzle-tray puzzle-geometry-tray" role="group" aria-labelledby="puzzle-geometry-title"></div>
-        <p class="puzzle-keyboard">Клавиатура: стрелки двигают деталь. На кнопках поворота и размера стрелки меняют угол и масштаб.</p>
-      </div>
-    </div>
+    <footer class="studio-foot">
+      <button data-act="random">Случайный коллаж</button>
+      <output role="status"></output>
+      <button data-act="save">Скачать PNG ↓</button>
+    </footer>
   </dialog>
 </body>
 </html>
