@@ -38,7 +38,7 @@
 
 .hero-figure .collage-note {
   display: grid; grid-template-columns: minmax(0, 1fr) max-content;
-  gap: 8px 14px; align-items: start; margin-top: 12px;
+  gap: 8px 14px; align-items: start; margin-bottom: 12px;
 }
 .collage-caption-text { min-width: 0; display: grid; justify-items: start; gap: 3px; }
 .collage-caption-text .collage-index { padding-block: 0; }
@@ -58,7 +58,27 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-figure .collage-caption-actions .collage-replay { display: none; }
 }
-@media (max-width: 560px) {
-  .hero-figure .collage-note { grid-template-columns: minmax(0, 1fr); gap: 9px; }
-  .collage-caption-text .collage-help { padding-bottom: 0; }
+#works { padding-bottom: clamp(28px, 5vw, 64px); border-bottom: 1px solid var(--rule); }
+@media (min-width: 701px) {
+  .hero { padding-block: clamp(16px, 3svh, 42px); }
+  .hero-figure { width: min(100%, max(340px, 94svh - 176px)); justify-self: end; }
+}
+@media (max-width: 820px) {
+  .collage-caption-actions { min-width: 0; width: 9.5rem; }
+  .hero-figure .collage-note { column-gap: 8px; }
+  .hero-figure .collage-caption-actions button { padding-inline: 5px; }
+  .collage-caption-text .collage-help { padding-bottom: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 700px) {
+  .hero { padding-block: 16px; gap: 16px; }
+  .hero-figure { width: min(100%, max(320px, 100svh - 450px)); justify-self: center; }
+  .hero-actions { gap: 0 12px; }
+  .hero-actions a { font-size: 1rem; padding-inline: 0; }
+}
+@media (max-width: 375px) {
+  .top .name { font-size: 1rem; }
+  .top nav, .hero-actions { font-size: .875rem; gap: 8px; }
+  .hero-actions a { font-size: inherit; }
+  .collage-caption-actions { width: 8rem; }
+  .hero-figure .collage-caption-actions button { font-size: .8125rem; }
 }
